@@ -1,23 +1,36 @@
 [gd_scene format=3 uid="uid://v43uwwchvxla"]
 
+[ext_resource type="StyleBox" uid="uid://dn6kmgnd888kr" path="res://assets/new_style_box_flat.tres" id="1_sj20h"]
+
 [node name="Control" type="Control" unique_id=774515940]
 layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -577.0
+offset_top = -325.0
+offset_right = 573.0
+offset_bottom = 330.0
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_horizontal = 22
+size_flags_vertical = 22
 
-[node name="Container" type="Container" parent="." unique_id=476066649]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="ItemList" type="ItemList" parent="Container" unique_id=1726139731]
-layout_mode = 2
-
-[node name="Node3D" type="Node3D" parent="." unique_id=46913605]
-
-[node name="Node3D" type="Node3D" parent="Node3D" unique_id=1694569453]
-
-[node name="Node3D2" type="Node3D" parent="Node3D" unique_id=1425222949]
+[node name="Button" type="Button" parent="." unique_id=1412821454]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -115.0
+offset_top = -23.5
+offset_right = 115.0
+offset_bottom = 23.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_styles/normal = ExtResource("1_sj20h")
+text = "Start game"
