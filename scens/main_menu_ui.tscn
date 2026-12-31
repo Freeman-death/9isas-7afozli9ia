@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://v43uwwchvxla"]
 
 [ext_resource type="Texture2D" uid="uid://0c10x2x0xg5o" path="res://assets/Moonlit 7afozili9 on the Checkerboard.png" id="1_ckwy0"]
-[ext_resource type="StyleBox" uid="uid://dn6kmgnd888kr" path="res://assets/new_style_box_flat.tres" id="1_sj20h"]
+[ext_resource type="FontFile" uid="uid://dmp83vahu2db4" path="res://assets/VT323/VT323-Regular.ttf" id="2_wg877"]
+[ext_resource type="StyleBox" uid="uid://blujka5osoaio" path="res://assets/style_box_7afozili9.tres" id="3_70nel"]
 [ext_resource type="Script" uid="uid://bmxwi53r4j1ao" path="res://scripts/save_start.gd" id="3_wrn76"]
 [ext_resource type="Script" uid="uid://dryqcamkuu7ia" path="res://scripts/new_start.gd" id="4_wg877"]
 [ext_resource type="Script" uid="uid://b7i2y2ehrd4kv" path="res://scripts/go_to_settings.gd" id="5_70nel"]
@@ -52,7 +53,9 @@ metadata/_edit_use_anchors_ = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_styles/normal = ExtResource("1_sj20h")
+theme_override_fonts/font = ExtResource("2_wg877")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("3_70nel")
 text = "Continue game"
 script = ExtResource("3_wrn76")
 
@@ -60,7 +63,9 @@ script = ExtResource("3_wrn76")
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_styles/normal = ExtResource("1_sj20h")
+theme_override_fonts/font = ExtResource("2_wg877")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("3_70nel")
 text = "New game"
 script = ExtResource("4_wg877")
 
@@ -68,7 +73,9 @@ script = ExtResource("4_wg877")
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_styles/normal = ExtResource("1_sj20h")
+theme_override_fonts/font = ExtResource("2_wg877")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("3_70nel")
 text = "Options"
 script = ExtResource("5_70nel")
 
@@ -76,5 +83,7 @@ script = ExtResource("5_70nel")
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_styles/normal = ExtResource("1_sj20h")
+theme_override_fonts/font = ExtResource("2_wg877")
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = ExtResource("3_70nel")
 text = "Exit"
