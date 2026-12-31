@@ -1,6 +1,7 @@
 """Blender 5.1: blender -b --factory-startup --python-exit-code 1 -P art/cast/build.py
 Append -- --preview to also render the cast into a temporary directory.
-The entire cast comes from the existing textured 7afozli9 scan in assets/.
+Append -- --zarzour-only to rebuild only the human portrait. The remaining cast
+comes from the existing textured 7afozli9 scan in assets/.
 """
 from math import cos, pi, sin
 from pathlib import Path
@@ -125,30 +126,6 @@ def tube(m, *path, n=10, smooth=True):
     return finish(m, smooth)
 
 
-def groom():
-    # Tarbouche, braided cord and falling tassel.
-    frustum(red, (0, -.062, 1.888), .295, .229, .295)
-    ring(gold, (0, -.062, 1.773), .289, .008)
-    ring(dark, (0, -.062, 1.75), .295, .012)
-    oval(gold, (0, -.062, 2.037), (.039, .039, .016))
-    tube(dark, (0, -.062, 2.041, .012), (.195, -.135, 2.048, .013),
-         (.247, -.147, 2.027, .012), (.319, -.17, 1.89, .013))
-    oval(gold, (.319, -.17, 1.89), (.03, .03, .032))
-    frustum(dark, (.319, -.17, 1.794), .045, .018, .162)
-    # Nose bridge and round brass frames.
-    tube(gold, (-.069, -.513, 1.67, .009), (0, -.578, 1.71, .01),
-         (.069, -.513, 1.67, .009))
-    for s in [-1, 1]:
-        ring(gold, (s*.2, -.413, 1.663), .14, .012, (pi/2, 0, s*.54))
-        tube(gold, (s*.315, -.34, 1.664, .011), (s*.344, -.19, 1.661, .011),
-             (s*.32, -.06, 1.59, .01))
-        oval(ivory, (s*.134, -.24, 1.018), (.172, .07, .096), (0, -s*.26, 0))
-        oval(red, (s*.139, -.31, 1.008), (.14, .063, .085), (0, -s*.26, 0))
-        ring(gold, (s*.426, .041, 1.355), .071, .013, (pi/2, 0, 0))
-    oval(gold, (0, -.348, 1.015), (.068, .058, .069))
-    oval(teal, (0, -.389, 1.015), (.041, .037, .045))
-
-
 def fisherman():
     # Reed hat with a woven edge, silk band and red float.
     frustum(straw, (0, -.04, 1.82), .634, .304, .106)
@@ -244,7 +221,7 @@ def revenant():
                  (s*(1.045-.063*j), .21-.095*j, z+.2, .001), n=6, smooth=False)
 
 
-def rig_body(body, scale):
+def rig_body(body, scale, hip_width=.205):
     """Generate a compact seven-bone rig after decimation. Keep props rigid."""
     arm = bpy.data.armatures.new('Gait')
     rig = bpy.data.objects.new('Gait', arm)
@@ -263,7 +240,7 @@ def rig_body(body, scale):
     root = bone('Base', (0, 0, 1.02), (0, 0, 1.21))
     for s in [-1, 1]:
         side = 'L' if s > 0 else 'R'
-        x = s*.205
+        x = s*hip_width
         hip = bone('Hip'+side, (x, 0, 1.02), (x, 0, .6), root)
         knee = bone('Knee'+side, (x, 0, .6), (x, 0, .156), hip)
         bone('Foot'+side, (x, 0, .156), (x, 0, .012), knee)
@@ -350,7 +327,7 @@ def animate(rig, scale, character):
     scene.frame_set(0)
 
 
-def build(base, name):
+def build_scan(base, name):
     OPS.wm.open_mainfile(filepath=str(base))
     body = bpy.data.objects['body']
     CTX.view_layer.objects.active = body
@@ -366,13 +343,13 @@ def build(base, name):
     source.save()
     source = bpy.data.images.load(source.filepath_raw)
     source.name = 'Skin1024'
-    tint = {'monster': (.27, .16, .35), 'zarzour': (1, .67, .55)}.get(name, (1, 1, 1))
+    tint = (.27, .16, .35) if name == 'monster' else (1, 1, 1)
     face = mat('Complexion', tint)
     nodes = face.node_tree.nodes
     image = nodes.new('ShaderNodeTexImage')
     image.image = source
     color = image.outputs['Color']
-    if name in ('monster', 'zarzour'):
+    if name == 'monster':
         mix = nodes.new('ShaderNodeMix')
         mix.data_type = 'RGBA'
         mix.blend_type = 'MULTIPLY'
@@ -385,23 +362,33 @@ def build(base, name):
     palette()
     if name == 'fisher':
         fisherman()
-    if name == 'zarzour':
-        groom()
     if name == 'monster':
         revenant()
-    scale = {'fisher': .907, 'zarzour': .92, 'monster': 1.19}.get(name, 1)
+    scale = {'fisher': .907, 'monster': 1.19}.get(name, 1)
     OPS.object.select_all(action='SELECT')
     CTX.view_layer.objects.active = body
     for part in CTX.selected_objects:
         part.location *= scale
         part.scale *= scale
     OPS.object.transform_apply(location=True, rotation=True, scale=True)
-    rig = rig_body(body, scale)
+    return rig_body(body, scale), scale
+
+
+def build(base, name):
+    if name == 'zarzour':
+        import runpy
+        portrait = runpy.run_path(str(Path(__file__).with_name('zarzour.py')))
+        rig, scale = portrait['model'](mat, oval, tube, rig_body)
+    else:
+        rig, scale = build_scan(base, name)
     animate(rig, scale, name)
     OPS.export_scene.gltf(filepath=str(OUT / (name + '.glb')), export_format='GLB',
                           export_image_format='JPEG', export_animation_mode='ACTIONS',
                           export_frame_range=False, export_force_sampling=True)
     if '--preview' in sys.argv:
+        # Render what shipped, including the UVs and image packed in the GLB.
+        OPS.wm.read_factory_settings(use_empty=True)
+        OPS.import_scene.gltf(filepath=str(OUT / (name + '.glb')))
         render(name)
 
 
@@ -441,8 +428,10 @@ def render(name):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory() as tmp:
-        cache = Path(tmp) / 'scan.blend'
-        prepare(cache)
-        for character in ['friend', 'zarzour', 'fisher', 'monster']:
-            build(cache, character)
+    build(None, 'zarzour')
+    if '--zarzour-only' not in sys.argv:
+        with TemporaryDirectory() as tmp:
+            cache = Path(tmp) / 'scan.blend'
+            prepare(cache)
+            for character in ['friend', 'fisher', 'monster']:
+                build(cache, character)

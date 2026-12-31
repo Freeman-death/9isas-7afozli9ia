@@ -3,12 +3,13 @@ extends Node3D
 const Story := preload("res://scripts/story.gd")
 const OUT := [0, 15, 41, 51, 83, 103, 120, 132, 155, 169, 187, 202]
 const BACK := [207, 181, 156, 130, 103, 81, 51, 41, 15]
-const TAUNTS := [
-	"7afozli9  /  Fin ghadi threb menni?!",
-	"7afozli9  /  Katjri b7al wifi dyal l9hwa!",
-	"7afozli9  /  Wach nsiti chkoun ana?!",
-	"7afozli9  /  Aji! Ba9i lma3en!",
-]
+const TAUNTS := {
+	"escape": "Where do you think you're going?!",
+	"behind": "Don't turn around. I'm right behind you.",
+	"remember": "Have you forgotten who I am?!",
+	"breath": "I can hear you breathing. Scared?",
+	"closer": "I'm getting closer... closer!",
+}
 const TIDE := preload("res://assets/music/tide.mp3")
 const CHASE := preload("res://assets/music/chase.mp3")
 const HIT := preload("res://assets/kenney/enemy_attack.ogg")
@@ -19,6 +20,7 @@ const PICK := preload("res://assets/kenney/weapon_change.ogg")
 @onready var player = $Player
 @onready var hud = $HUD
 @onready var music: AudioStreamPlayer = $Music
+@onready var voice = $Voice
 var flags := {}
 var checkpoint := 0
 var chasing := false
@@ -32,10 +34,12 @@ var idle := 0.0
 var jitter := 0.0
 var enemy_d := 0.0
 var taunt := 0.0
+var unheard: Array = []
 var escape_delay := 0.0
 var visitor := 0.0
 var memory := 0
 var cinematic := false
+var shot_fov := 56.0
 var animation := {}
 var falls := 0
 var glitch := 0.0
@@ -79,7 +83,7 @@ func _score() -> void:
 	music.stream = CHASE if chasing else TIDE
 	music.stream.loop = true
 	music.pitch_scale = 1
-	music.volume_db = -9 if chasing else -13
+	voice.music_level = -9 if chasing else -13
 	music.play()
 
 
@@ -135,6 +139,7 @@ func _sync() -> void:
 
 
 func _reset() -> void:
+	voice.stop()
 	player.position = world.at(0, checkpoint, world.height(checkpoint) + .09)
 	player.velocity = Vector3.ZERO
 	player.face(Vector3(0, -.12, 1 if chasing else -1))
@@ -166,19 +171,28 @@ func _reset() -> void:
 		_animate(world.hero, "Sit")
 
 
+func _remark(cue: String, text: String, seconds := 3.0) -> void:
+	voice.say(cue)
+	hud.notice("7afozli9  /  " + text, seconds)
+
+
 func _jump() -> void:
 	water = maxf(1, water - .52)
 	if absf(player.position.x) < 2.2 and absf(-player.position.z - 163) < 1.5 and not chasing:
 		player.velocity.y = 13.5
-		hud.notice("7afozli9  /  Free flight. Landing sold separately.", 2)
+		_remark("wind", "Free flight. Landing sold separately.", 2)
 
 
-func _fail(message: String) -> void:
+func _fail(cue: String, message: String) -> void:
 	falls += 1
 	_reset()
 	glitch = .47
 	_sound(HIT, .65)
-	hud.notice(message + "   /   Retry " + str(falls), 2.2)
+	if chasing:
+		cue = "caught"
+		message = "7afozli9  /  Got you. This time, RUN."
+	voice.say(cue)
+	hud.notice(message + "   /   Retry " + str(falls), 2.9)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -215,7 +229,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if toll_prompt:
 					world.set_solid(world.toll, false)
 					toll_prompt = false
-					hud.notice("7afozli9  /  CORRECT! The password was E.", 2)
+					_remark("toll", "CORRECT! The password was E.", 2)
 					_sound(PICK)
 					escape_delay = .9
 				elif focus != "":
@@ -277,6 +291,7 @@ func _resume() -> void:
 func _ending(name_: String) -> void:
 	SaveState.clear()
 	mode = "ended"
+	voice.stop()
 	player.enabled = false
 	music.stop()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -313,6 +328,7 @@ func _talk(kind: String, dialogue: Array) -> void:
 
 
 func _next_line() -> void:
+	voice.stop()
 	if lines.is_empty():
 		hud.panel.hide()
 		mode = "play"
@@ -337,15 +353,19 @@ func _next_line() -> void:
 				_reset()
 				_score()
 				_save()
+				voice.say("run")
 				hud.notice("RUN!   /   Shift + W     Jump the barricades!", 3)
 			"end":
 				_ending("TRUE LOVE" if _count("photo") == 5 else "THE PROFESSIONAL MEDDLER")
 		return
 	var row: Array = lines.pop_front()
 	hud.show_line(row)
-	if row.size() == 3:
+	voice.say(row[3])
+	if cinematic:
+		_frame_reunion(row[3])
+	if row.size() == 4:
 		return
-	match row[3]:
+	match row[4]:
 		"quake":
 			jitter = .4
 			music.pitch_scale = .67
@@ -389,6 +409,7 @@ func _use(id: String) -> void:
 	match id:
 		"friend", "rod":
 			if id == "rod" and "friend" not in flags:
+				voice.say("check")
 				hud.notice("Fisherman  /  Go check on the poor guy by the boat.")
 				return
 			if id == "friend":
@@ -410,18 +431,18 @@ func _use(id: String) -> void:
 		"water":
 			water = maxf(1, water - 8)
 			glitch = .45
-			hud.notice("7afozli9  /  Fresh from the Atlantic.   -8% H2O")
+			_remark("water", "Fresh from the Atlantic.   -8% H2O")
 		"stone":
-			hud.notice("7afozli9  /  I loosened the rock. And the entire cliff.")
+			_remark("stone", "I loosened the rock. And the entire cliff.")
 		"fuse":
 			if _count("key") < 3:
 				hud.notice("Three brass keys needed. Look by the painted doorways.")
 				return
-			hud.notice("7afozli9  /  Rewired it! Try the OTHER door.", 4)
+			_remark("fuse", "Rewired it! Try the OTHER door.", 4)
 		"password":
-			hud.notice("7afozli9  /  See? It opens a completely different door.")
+			_remark("password", "See? It opens a completely different door.")
 		"plate":
-			hud.notice("7afozli9  /  I put the mountain on wheels.")
+			_remark("plate", "I put the mountain on wheels.")
 		"quit":
 			_modal("leave")
 			return
@@ -433,7 +454,7 @@ func _use(id: String) -> void:
 		_:
 			if id.begins_with("door"):
 				_grant("doors")
-				hud.notice("7afozli9  /  Three doors. One room. I charged him for three.")
+				_remark("doors", "Three doors. One room. I charged him for three.")
 				return
 			if id.begins_with("memory"):
 				if id == ["memory1", "memory2", "memory0"][memory]:
@@ -446,7 +467,7 @@ func _use(id: String) -> void:
 					for key in ["memory0", "memory1", "memory2"]:
 						flags.erase(key)
 					_sync()
-					hud.notice("7afozli9  /  Wrong order. I shuffled the album again.")
+					_remark("album", "Wrong order. I shuffled the album again.")
 					_sound(HIT)
 					return
 			elif id.begins_with("photo"):
@@ -461,13 +482,10 @@ func _use(id: String) -> void:
 					"Bag  +  " + Story.BAG[int(id.trim_prefix("junk"))] + "     [TAB]  Inspect"
 				)
 			elif id.begins_with("switch"):
-				hud.notice(
-					(
-						"7afozli9  /  Bridge closed. You could've jumped."
-						if _count("switch") == 3
-						else "Bridge switch   %d / 4" % (_count("switch") + 1)
-					)
-				)
+				if _count("switch") == 3:
+					_remark("bridge", "Bridge closed. You could've jumped.")
+				else:
+					hud.notice("Bridge switch   %d / 4" % (_count("switch") + 1))
 			elif id.begins_with("key"):
 				hud.notice("Brass key   %d / 3" % (_count("key") + 1))
 	_grant(id)
@@ -493,15 +511,38 @@ func _aim() -> void:
 	hud.hint.text = "[E]   " + world.targets[focus].title if focus else ""
 
 
+# Keep the couple on the same sides of the frame as the camera moves closer.
+func _frame_reunion(cue: String) -> void:
+	match cue:
+		"reunion1", "fight1", "love2":
+			player.position = world.at(.25, 213.65, 6.2)
+			player.face(Vector3(.57, -.1, -1.35))
+			shot_fov = 44
+		"reunion2", "fight0", "love1":
+			player.position = world.at(.05, 213.0, 6.2)
+			player.face(Vector3(-.79, -.18, -2.0))
+			shot_fov = 45
+		"turn3":
+			player.position = world.at(-.4, 212.6, 6.2)
+			player.face(Vector3(-.6, .29, -2.4))
+			shot_fov = 46
+		"turn4", "turn5", "turn6", "turn7", "love3":
+			return
+		_:
+			player.position = world.at(0, 211, 6.2)
+			player.face(Vector3(0, -.13, -1))
+			shot_fov = 56
+	player.camera.fov = shot_fov
+
+
 func _reunion() -> void:
 	cinematic = true
-	player.position = world.at(0, 211, 6.2)
-	player.face(Vector3(0, -.13, -1))
 	world.hero.position = world.at(-1, 215, 6.2)
 	world.hero.rotation.y = .95
+	world.lover.rotation.y = -.51
 	_animate(world.hero, "Idle")
 	music.pitch_scale = 1
-	music.volume_db = -9
+	voice.music_level = -9
 	music.play()
 	_talk(
 		"reunion",
@@ -554,7 +595,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var d: float = -player.position.z
 	if player.position.y < -1.12 or (d > 150 and player.position.y < 1.2):
-		_fail("7afozli9  /  Wa nta 7outa? Again!")
+		_fail("fall", "7afozli9  /  Wa nta 7outa? Again!")
 		return
 	water = maxf(1, water - delta * (.24 if player.velocity.length() > 6 else .086))
 	hud.stats.text = "H2O  %02d%%    /    PHOTOS  %d/5" % [ceili(water), _count("photo")]
@@ -594,10 +635,10 @@ func _pranks(delta: float, d: float) -> void:
 		flags.credits = true
 		glitch = .85
 		world.exit_sign.hide()
-		hud.notice("7afozli9  /  You almost believed the credits, didn't you?")
+		_remark("credits", "You almost believed the credits, didn't you?")
 	if d >= 49 and "stone" not in flags:
 		_grant("stone")
-		hud.notice("7afozli9  /  You jumped THAT? Fine. I'll build the way back.")
+		_remark("skip", "You jumped THAT? Fine. I'll build the way back.")
 	for trap in world.ambushes:
 		var gap: float = trap.d - d
 		if trap.age < 0:
@@ -608,19 +649,15 @@ func _pranks(delta: float, d: float) -> void:
 			world.set_solid(trap.body, true)
 			world.hero.position = world.at(-2.9, trap.d, trap.floor - .5)
 			visitor = 1.4
-			hud.notice(
-				(
-					"7afozli9  /  "
-					+ {
-						10: "Careful! I just ordered these.",
-						58: "Your shortcut has arrived.",
-						72: "Express delivery!",
-						92: "You'll need a running start.",
-						191: "A wedding gift. From me to me."
-					}[trap.d]
-				),
-				2.4
-			)
+			if not voice.playing:
+				var delivery := {
+					10: "Careful! I just ordered these.",
+					58: "Your shortcut has arrived.",
+					72: "Express delivery!",
+					92: "You'll need a running start.",
+					191: "A wedding gift. From me to me."
+				}
+				_remark("drop" + str(trap.d), delivery[trap.d], 2.4)
 		if trap.age < .55:
 			trap.age += delta
 			trap.body.position.y = trap.floor + maxf(0, 6.5 - 22 * trap.age * trap.age)
@@ -633,9 +670,9 @@ func _guide(delta: float, d: float) -> void:
 	if "friend" not in flags:
 		return
 	idle += delta
-	if idle > 38:
+	if idle > 38 and not voice.playing:
 		idle = 0
-		hud.notice("7afozli9  /  I wanted my husband back, not another final exam.")
+		_remark("exam", "I wanted my husband back, not another final exam.")
 	var hero: Node3D = world.hero
 	visitor = maxf(0, visitor - delta)
 	for event in [
@@ -648,9 +685,9 @@ func _guide(delta: float, d: float) -> void:
 		[187, "I left the key under the mat. I also sold the mat."],
 	]:
 		var tag := "prank" + str(event[0])
-		if d >= event[0] and tag not in flags:
+		if d >= event[0] and tag not in flags and not voice.playing:
 			flags[tag] = true
-			hud.notice("7afozli9  /  " + event[1], 3.2)
+			_remark(tag, event[1], 3.2)
 			visitor = 2.3
 			hero.position = world.at(-1.6, d + 4, world.height(d + 4))
 	var lead := 3.6 if visitor > 0 else -2.6
@@ -693,7 +730,7 @@ func _hazards(delta: float, d: float) -> bool:
 	world.rolling.position.x = sin(time * 1.7) * 5.6
 	world.rolling.rotation.z = -world.rolling.position.x
 	if player.position.distance_to(world.rolling.position) < 1.15:
-		_fail("7afozli9  /  Mind the pebble.")
+		_fail("pebble", "7afozli9  /  Mind the pebble.")
 		return true
 	for trap in world.traps:
 		if trap.time < 0:
@@ -704,7 +741,7 @@ func _hazards(delta: float, d: float) -> bool:
 		var y := maxf(0, 4.0 - 5.2 * trap.time * trap.time)
 		trap.spike.position.y = y
 		if y < 1.7 and y + .1 > player.position.y and player.position.distance_to(trap.pos) < .88:
-			_fail("7afozli9  /  I said look UP!")
+			_fail("spike", "7afozli9  /  I said look UP!")
 			return true
 		if trap.time > 1.45:
 			trap.spike.position.y = 4
@@ -739,8 +776,12 @@ func _pursue(delta: float, d: float) -> void:
 		glitch = .65
 		hud.curtain.color = Color("a9204066")
 		_sound(HIT)
-	if taunt < 0:
-		hud.notice(TAUNTS.pick_random(), 2)
+	if taunt < 0 and not voice.playing:
+		if unheard.is_empty():
+			unheard = TAUNTS.keys()
+			unheard.shuffle()
+		var cue: String = unheard.pop_back()
+		_remark(cue, TAUNTS[cue], 2.8)
 		taunt = randf_range(4.0, 6.0)
 	_place_enemy()
 	for block in world.chase_blocks:
@@ -749,7 +790,7 @@ func _pursue(delta: float, d: float) -> void:
 			jitter = .34
 			_sound(CRASH)
 	if enemy_d - d < 1.4:
-		_fail("7afozli9  /  Got you. This time, RUN.")
+		_fail("caught", "7afozli9  /  Got you. This time, RUN.")
 
 
 func _lighting(delta: float) -> void:
@@ -780,7 +821,7 @@ func _lighting(delta: float) -> void:
 	player.camera.h_offset = shake * sin(time * 74)
 	player.camera.v_offset = shake * cos(time * 58)
 	player.camera.fov = lerpf(
-		player.camera.fov, 56 if cinematic else (84 if chasing else 76), delta * 5
+		player.camera.fov, shot_fov if cinematic else (84 if chasing else 76), delta * 5
 	)
 	glitch = move_toward(glitch, 0, delta)
 	var fault := maxf(glitch, jitter if cinematic else fear * .16)

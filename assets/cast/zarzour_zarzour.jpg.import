@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmx2srhvkpbnq"
-path="res://.godot/imported/zarzour_Skin.jpg-a30cc72a2ac77e764f80c5b720d1b510.ctex"
+uid="uid://bl0u24mnhcqm3"
+path="res://.godot/imported/zarzour_zarzour.jpg-1f73002d31b2bcfb57a345836a538fe5.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "174691c48f3dbd881a09f52e67f83379"
+"md5": "2f91360a44e968800c5e315658b9e3ee"
 }
 
 [deps]
 
-source_file="res://assets/cast/zarzour_Skin.jpg"
-dest_files=["res://.godot/imported/zarzour_Skin.jpg-a30cc72a2ac77e764f80c5b720d1b510.ctex"]
+source_file="res://assets/cast/zarzour_zarzour.jpg"
+dest_files=["res://.godot/imported/zarzour_zarzour.jpg-1f73002d31b2bcfb57a345836a538fe5.ctex"]
 
 [params]
 

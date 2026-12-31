@@ -2,9 +2,11 @@
 
 Help a heartbroken stranger find Zarzour. He’ll help you in return by pulling the nails out of the pier.
 
-This first-person horror comedy starts on Sidi Beach, winds through the medina, caverns and Wind Pass, and ends at a wedding villa. The main conversations have Darija subtitles and English translations. Each area hides a wedding photo. There are three endings.
+This first-person horror comedy starts on Sidi Beach, winds through the medina, caverns and Wind Pass, and ends at a wedding villa. Four characters speak Moroccan Darija. The main conversations include Darija subtitles and English translations. Each area hides a wedding photo. There are three endings.
 
 ![A conversation at the wedding villa](docs/reunion.jpg)
+
+![Zarzour in the reunion scene](docs/zarzour.jpg)
 
 ## Play
 
@@ -20,7 +22,7 @@ Import `project.godot` in **Godot 4.8** and press F5. Choose **New game**. The m
 | Retry checkpoint | R | Back |
 | Pause | Esc | Start |
 
-Look for gold exclamation marks. Jump near the edges of planks and release sprint for short gaps. The red flags mark automatic checkpoints. **Continue game** restores the last checkpoint, puzzle progress, photos, bag and hydration from `user://reunion.json`. Starting a new game replaces that slot. Use **Options** for look speed, volume and camera shake.
+Look for gold exclamation marks. Jump near the edges of planks and release sprint for short gaps. The red flags mark automatic checkpoints. **Continue game** restores the last checkpoint, puzzle progress, photos, bag and hydration from `user://reunion.json`. Starting a new game replaces that slot. Use **Options** for look speed, master volume, Darija voice volume and camera shake. Set the voice slider to zero to keep the subtitles without speech. Advancing a line immediately stops its recording.
 
 The transformation and pursuit include flashes and distortion. Turning camera shake off also disables the distortion.
 
@@ -29,7 +31,7 @@ The transformation and pursuit include flashes and distortion. Turning camera sh
 - `scenes/first.tscn` runs the whole journey. Both directions share the same geometry.
 - `scripts/coast.gd` places the landmarks, puzzles and hazards. Distances increase inland along negative Z.
 - `scripts/game.gd` manages interactions, the companion, chase, checkpoint recovery and endings.
-- `scripts/story.gd` contains the dialogue. `scripts/hud.gd` handles its presentation.
+- `scripts/story.gd` contains the dialogue. `scripts/hud.gd` displays the subtitles. `scripts/voice.gd` plays the 72 voice cues and lowers the music while someone speaks.
 - `tests/route.gd` checks interaction targeting, gates, checkpoint persistence, the three endings and platform traversal. It uses a separate test save and drives the real physics controller between checkpoints.
 
 Run the checks from the repository root.
@@ -37,11 +39,12 @@ Run the checks from the repository root.
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/route.gd
+godot --headless --script tests/voices.gd
 ```
 
 ## Rebuild the art
 
-The character generator reads the repository's original `assets/7afozli9.zip`. Run these commands with Blender 5.1, in order, and reimport in Godot. They overwrite the generated GLBs and photographs.
+The character generator reads the repository's original `assets/7afozli9.zip` for 7afozli9 and the fisherman. Zarzour has his own modeled head and body built from the supplied portrait in `art/cast/zarzour.png`. To rebuild just Zarzour, append `-- --zarzour-only` to the first command and then run the wedding photo generator. Run these commands with Blender 5.1, in order, and reimport in Godot. They overwrite the generated GLBs and photographs.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P art/cast/build.py
@@ -55,4 +58,4 @@ blender -b --factory-startup --python-exit-code 1 -P art/memories/build.py
 - Original scan, checkerboard menu art and VT323 styling from this project.
 - Player, input and effects adapted from [Kenney Starter Kit FPS at cc46ba7](https://github.com/KenneyNL/Starter-Kit-FPS/tree/cc46ba7b2b14275916429df7fdf7692f431902f2). [MIT license and CC0 asset notes](assets/kenney/README.md).
 - [VT323](assets/VT323/OFL.txt) and [Noto Sans Arabic](assets/fonts/OFL.txt) under the SIL Open Font License.
-- Original instrumental cues generated with OpenAI Sound for the adventure and chase.
+- Original music and synthetic Moroccan Darija performances generated with OpenAI Sound. The transformed voice layers detuned copies of the same performance with short echoes.

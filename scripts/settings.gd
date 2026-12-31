@@ -22,6 +22,7 @@ func _ready() -> void:
 	box.add_child(title)
 	var first := slider(box, "Look speed", SaveState.sensitivity, 0.2, 2.5)
 	slider(box, "Master volume", SaveState.volume, 0.0, 1.0)
+	slider(box, "Darija voices", SaveState.voice_volume, 0.0, 1.0)
 	var shake := CheckButton.new()
 	shake.text = "Camera shake"
 	shake.button_pressed = SaveState.shake
@@ -49,7 +50,9 @@ func slider(box: VBoxContainer, title: String, initial: float, low: float, high:
 	bar.value_changed.connect(
 		func(value):
 			label.text = "%s     %d%%" % [title, roundi(value * 100)]
-			if low == 0.0:
+			if title == "Darija voices":
+				SaveState.voice_volume = value
+			elif title == "Master volume":
 				SaveState.volume = value
 				AudioServer.set_bus_volume_db(0, linear_to_db(value))
 			else:

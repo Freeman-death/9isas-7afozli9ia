@@ -5,6 +5,7 @@ const OPTIONS := "user://options.cfg"
 var resume := false
 var sensitivity := 1.0
 var volume := 0.72
+var voice_volume := 1.0
 var shake := true
 
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	if config.load(OPTIONS) == OK:
 		sensitivity = config.get_value("game", "look", sensitivity)
 		volume = config.get_value("game", "volume", volume)
+		voice_volume = config.get_value("game", "voice_volume", voice_volume)
 		shake = config.get_value("game", "shake", shake)
 	AudioServer.set_bus_volume_db(0, linear_to_db(volume))
 
@@ -22,6 +24,7 @@ func settings_changed() -> void:
 	config.set_value("game", "look", sensitivity)
 	config.set_value("game", "volume", volume)
 	config.set_value("game", "shake", shake)
+	config.set_value("game", "voice_volume", voice_volume)
 	config.save(OPTIONS)
 	AudioServer.set_bus_volume_db(0, linear_to_db(volume))
 

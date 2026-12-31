@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/coast.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/voice.gd" id="5"]
 
 [node name="First" type="Node3D"]
 script = ExtResource("1")
@@ -22,3 +23,7 @@ volume_db = -13.0
 
 [node name="Effect" type="AudioStreamPlayer" parent="."]
 volume_db = -9.0
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+script = ExtResource("5")

@@ -122,8 +122,8 @@ def setup(scene, width, elevation, height, focus, sky=(0.89, 0.365, 0.19)):
 
 def vows():
     setup(CTX.scene, 3.04, 1.36, 1.07, -0.34)
-    daisies(asset("friend", (-0.51, 0, 0), 1, 25, folder="cast"))
-    asset("zarzour", (0.51, 0, 0), 1, -23, folder="cast")
+    daisies(asset("friend", (-0.39, 0, 0), 1, 24, folder="cast"))
+    asset("zarzour", (0.44, -0.16, 0), 1, -8, folder="cast")
     asset("arch", (0, 1, -0.02), 0.53)
     asset("heart", (0, 0.65, 1.93), 0.48)
     for s in (-1, 1):
@@ -135,9 +135,9 @@ def vows():
 
 
 def rings():
-    setup(CTX.scene, 2.32, 1.62, 1.29, -0.58, (0.019, 0.108, 0.145))
-    daisies(asset("friend", (0.52, 0, 0), 1, -31, 6, "cast"))
-    asset("zarzour", (-0.52, 0, 0), 1, 34, 5, "cast")
+    setup(CTX.scene, 2.08, 1.62, 1.31, -0.56, (0.019, 0.108, 0.145))
+    daisies(asset("friend", (0.46, 0, 0), 1, -31, 6, "cast"))
+    asset("zarzour", (-0.41, -0.37, 0), 1, 12, 1, "cast")
     for i in (-1, 1):
         asset("palm", (1.84 * i, 3.8, -1.46), 0.86)
     for j in range(-13, 14):
@@ -153,12 +153,15 @@ def rings():
 
 
 def kiss():
-    setup(CTX.scene, 1.98, 1.19, 1.38, 0)
-    friend = asset("friend", (-0.525, 0.403, 0.055), 1, 90, folder="cast")
-    other = asset("zarzour", (0.504, -0.42, 0.047), 1.02, -90, folder="cast")
-    friend.rotation_euler.y = other.rotation_euler.y = radians(-18)
+    setup(CTX.scene, 1.53, 1.65, 1.57, -0.21)
+    # A cheek kiss leaves Zarzour's expression visible in the close-up.
+    friend = asset("friend", (0, 0, 0), 1, 73, -5, "cast")
+    cheek = Vector((0.176, -0.187, 1.58))
+    lips = Vector((0, -0.551, 1.373))
+    friend.location = cheek - friend.rotation_euler.to_matrix() @ lips
     daisies(friend)
-    asset("heart", (0, 1, 1.94), 0.42)
+    asset("zarzour", (0.289, -0.08, 0), 1, -4, folder="cast")
+    asset("heart", (0.105, 1, 2.02), 0.32)
     for i in (-1, 1):
         asset("palm", (i * 1.89, 3, -1.5), 0.86, 90 * i)
     oval(light, (0, 4.6, 0.56), (1.54,) * 3)
