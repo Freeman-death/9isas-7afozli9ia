@@ -1,11 +1,9 @@
 [gd_scene format=3 uid="uid://v43uwwchvxla"]
 
+[ext_resource type="Script" uid="uid://blruhllskf34s" path="res://scripts/main_menu_ui.gd" id="1_towyk"]
 [ext_resource type="Texture2D" uid="uid://0c10x2x0xg5o" path="res://assets/Moonlit 7afozili9 on the Checkerboard.png" id="1_vxllw"]
 [ext_resource type="FontFile" uid="uid://dmp83vahu2db4" path="res://assets/VT323/VT323-Regular.ttf" id="2_np0fa"]
 [ext_resource type="StyleBox" uid="uid://blujka5osoaio" path="res://assets/style_box_7afozili9.tres" id="3_qooff"]
-[ext_resource type="Script" uid="uid://bmxwi53r4j1ao" path="res://scripts/save_start.gd" id="4_mwf8v"]
-[ext_resource type="Script" uid="uid://dryqcamkuu7ia" path="res://scripts/new_start.gd" id="5_mtm5c"]
-[ext_resource type="Script" uid="uid://b7i2y2ehrd4kv" path="res://scripts/go_to_settings.gd" id="6_sbo6t"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_webcr"]
 texture = ExtResource("1_vxllw")
@@ -25,7 +23,7 @@ corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_np0fa"]
-bg_color = Color(0.09, 0.1, 0.07, 1)
+bg_color = Color(0.09019608, 0.09803922, 0.07058824, 0.77254903)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -51,6 +49,7 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 22
 size_flags_vertical = 22
+script = ExtResource("1_towyk")
 
 [node name="Panel" type="Panel" parent="." unique_id=1697100744]
 layout_mode = 1
@@ -87,7 +86,6 @@ theme_override_styles/normal = ExtResource("3_qooff")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vxllw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_np0fa")
 text = "Continue game"
-script = ExtResource("4_mwf8v")
 
 [node name="Button2" type="Button" parent="VBoxContainer" unique_id=551456554]
 layout_mode = 2
@@ -99,7 +97,6 @@ theme_override_styles/normal = ExtResource("3_qooff")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vxllw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_np0fa")
 text = "New game"
-script = ExtResource("5_mtm5c")
 
 [node name="Button3" type="Button" parent="VBoxContainer" unique_id=1909021381]
 layout_mode = 2
@@ -111,7 +108,6 @@ theme_override_styles/normal = ExtResource("3_qooff")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vxllw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_np0fa")
 text = "Options"
-script = ExtResource("6_sbo6t")
 
 [node name="Button4" type="Button" parent="VBoxContainer" unique_id=984413146]
 layout_mode = 2
@@ -123,3 +119,8 @@ theme_override_styles/normal = ExtResource("3_qooff")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vxllw")
 theme_override_styles/hover = SubResource("StyleBoxFlat_np0fa")
 text = "Exit"
+
+[connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="VBoxContainer/Button2" to="." method="_on_new_pressed"]
+[connection signal="pressed" from="VBoxContainer/Button3" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="VBoxContainer/Button4" to="." method="_on_exit_pressed"]
