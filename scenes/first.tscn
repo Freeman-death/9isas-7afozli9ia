@@ -1,8 +1,24 @@
 [gd_scene format=3 uid="uid://b1xfbp0ofyt26"]
 
-[ext_resource type="PackedScene" uid="uid://crubdixq3np02" path="res://assets/20261231093746_974737fc.glb" id="1_p6g55"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/coast.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4"]
 
-[node name="First" type="Node3D" unique_id=1282135795]
+[node name="First" type="Node3D"]
+script = ExtResource("1")
 
-[node name="20261231093746_974737fc" parent="." unique_id=1823700122 instance=ExtResource("1_p6g55")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32221186, -0.08246708, -1.9549854)
+[node name="Coast" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Player" parent="." instance=ExtResource("2")]
+position = Vector3(0, 0.1, 0)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("4")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+volume_db = -13.0
+
+[node name="Effect" type="AudioStreamPlayer" parent="."]
+volume_db = -9.0
