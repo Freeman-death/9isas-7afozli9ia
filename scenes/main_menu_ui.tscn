@@ -80,7 +80,7 @@ metadata/_edit_use_anchors_ = true
 [node name="Button" type="Button" parent="VBoxContainer" unique_id=1412821454]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0, 0.60784316, 0, 0.42745098)
 theme_override_fonts/font = ExtResource("2_np0fa")
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = ExtResource("3_qooff")
@@ -92,7 +92,7 @@ script = ExtResource("4_mwf8v")
 [node name="Button2" type="Button" parent="VBoxContainer" unique_id=551456554]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0, 0.60784316, 0, 0.42745098)
 theme_override_fonts/font = ExtResource("2_np0fa")
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = ExtResource("3_qooff")
@@ -104,7 +104,7 @@ script = ExtResource("5_mtm5c")
 [node name="Button3" type="Button" parent="VBoxContainer" unique_id=1909021381]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0, 0.60784316, 0, 0.42745098)
 theme_override_fonts/font = ExtResource("2_np0fa")
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = ExtResource("3_qooff")
@@ -116,7 +116,7 @@ script = ExtResource("6_sbo6t")
 [node name="Button4" type="Button" parent="VBoxContainer" unique_id=984413146]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0, 0.60784316, 0, 0.42745098)
 theme_override_fonts/font = ExtResource("2_np0fa")
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = ExtResource("3_qooff")
