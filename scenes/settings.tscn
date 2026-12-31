@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://c0e11ni0a1a8c"]
 
+
+[ext_resource type="Script" path="res://scripts/settings.gd" id="1"]
 [node name="Settings" type="Control" unique_id=1291651030]
 layout_mode = 3
 anchors_preset = 15
@@ -7,3 +9,4 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1")

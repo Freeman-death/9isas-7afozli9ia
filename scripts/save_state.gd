@@ -1,136 +1,63 @@
 extends Node
 
-const SAVE_PATH := "res://scenes/save.tscn"
-const TEMP_PATH := "res://scenes/save_temp.tscn"
-const BACKUP_PATH := "res://scenes/save_backup.tscn"
-
-const AUTOSAVE_INTERVAL := 1800.0  # 30 minutes
-
-var autosave_timer: Timer
+var save_path := "user://reunion.json"
+const OPTIONS := "user://options.cfg"
+var resume := false
+var sensitivity := 1.0
+var volume := 0.72
+var voice_volume := 1.0
+var shake := true
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-
-	autosave_timer = Timer.new()
-	autosave_timer.wait_time = AUTOSAVE_INTERVAL
-	autosave_timer.one_shot = false
-	autosave_timer.ignore_time_scale = true
-
-	add_child(autosave_timer)
-	autosave_timer.timeout.connect(save_game)
-	autosave_timer.start()
+	var config := ConfigFile.new()
+	if config.load(OPTIONS) == OK:
+		sensitivity = config.get_value("game", "look", sensitivity)
+		volume = config.get_value("game", "volume", volume)
+		voice_volume = config.get_value("game", "voice_volume", voice_volume)
+		shake = config.get_value("game", "shake", shake)
+	AudioServer.set_bus_volume_db(0, linear_to_db(volume))
 
 
-func save_game() -> bool:
-	var current_scene = get_tree().current_scene
+func settings_changed() -> void:
+	var config := ConfigFile.new()
+	config.set_value("game", "look", sensitivity)
+	config.set_value("game", "volume", volume)
+	config.set_value("game", "shake", shake)
+	config.set_value("game", "voice_volume", voice_volume)
+	config.save(OPTIONS)
+	AudioServer.set_bus_volume_db(0, linear_to_db(volume))
 
-	if current_scene == null:
-		return false
 
-	var scene_name = current_scene.scene_file_path.get_file().get_basename()
-
-	# Only save gameplay scenes or a previously loaded save.
-	if scene_name not in ["first", "last", "save", "save_backup"]:
-		if not current_scene.has_meta("saved_from"):
-			return false
-
-	if scene_name in ["first", "last"]:
-		current_scene.set_meta("saved_from", scene_name)
-
-	var packed_scene = PackedScene.new()
-
-	# Include dynamically created nodes.
-	var added_nodes: Array[Node] = []
-	prepare_nodes(current_scene, current_scene, added_nodes)
-
-	var error = packed_scene.pack(current_scene)
-
-	# Restore original ownership.
-	for child in added_nodes:
-		child.owner = null
-
+func checkpoint(data: Dictionary) -> void:
+	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
+	if not file:
+		push_warning("Could not save checkpoint.")
+		return
+	file.store_string(JSON.stringify(data))
+	var error := file.get_error()
+	file.close()
+	if error == OK:
+		error = DirAccess.rename_absolute(save_path + ".tmp", save_path)
 	if error != OK:
-		push_error("Failed to pack the current scene.")
-		return false
-
-	# Write a temporary save before replacing the old one.
-	error = ResourceSaver.save(packed_scene, TEMP_PATH)
-
-	if error != OK:
-		push_error("Failed to write save file.")
-		return false
-
-	var directory = DirAccess.open("res://")
-
-	if directory == null:
-		push_error("Could not open save directory.")
-		return false
-
-	# Keep the previous save as a backup.
-	if FileAccess.file_exists(SAVE_PATH):
-		error = directory.rename(SAVE_PATH, BACKUP_PATH)
-
-		if error != OK:
-			push_error("Failed to create save backup.")
-			return false
-
-	error = directory.rename(TEMP_PATH, SAVE_PATH)
-
-	if error != OK:
-		push_error("Failed to replace save file.")
-		return false
-
-	print("Game saved successfully!")
-	return true
+		push_warning("Could not replace checkpoint.")
 
 
-func prepare_nodes(parent: Node, root: Node, added: Array[Node]) -> void:
-	for child in parent.get_children():
-		if child.owner == null:
-			child.owner = root
-			added.append(child)
-
-		prepare_nodes(child, root, added)
-
-
-func save_and_exit() -> void:
-	if save_game():
-		get_tree().quit()
-	else:
-		push_error("Could not save. Game will remain open.")
-
-
-func load_game() -> void:
-	for path in [SAVE_PATH, BACKUP_PATH]:
-		if not FileAccess.file_exists(path):
-			continue
-
-		var saved_scene = ResourceLoader.load(
-			path,
-			"PackedScene",
-			ResourceLoader.CACHE_MODE_IGNORE
-		) as PackedScene
-
-		if saved_scene == null:
-			continue
-
-		if not saved_scene.can_instantiate():
-			continue
-
-		var error = get_tree().change_scene_to_packed(saved_scene)
-
-		if error == OK:
-			get_tree().paused = false
-			autosave_timer.start()
-			print("Game loaded successfully!")
-			return
-
-	push_error("No valid save file found.")
+func read_save() -> Dictionary:
+	if FileAccess.file_exists(save_path):
+		var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+		if (
+			data is Dictionary
+			and data.get("version") == 1
+			and data.get("flags") is Dictionary
+			and data.get("point") is float
+			and data.get("thirst") is float
+			and data.get("chase") is bool
+		):
+			return data
+	return {}
 
 
-func has_save() -> bool:
-	return (
-		FileAccess.file_exists(SAVE_PATH)
-		or FileAccess.file_exists(BACKUP_PATH)
-	)
+func clear() -> void:
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)

@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://dl2ed4gkybggf"]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="AudioStream" path="res://assets/kenney/walking.ogg" id="2_steps"]
+[ext_resource type="AudioStream" path="res://assets/kenney/land.ogg" id="3_land"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.32
+height = 1.8
+
+[node name="Player" type="CharacterBody3D"]
+floor_constant_speed = true
+floor_snap_length = 0.2
+platform_on_leave = 1
+script = ExtResource("1_player")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0, 1.6, 0)
+
+[node name="Camera" type="Camera3D" parent="Head"]
+current = true
+fov = 76.0
+
+[node name="SoundFootsteps" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_steps")
+volume_db = -9.0
+
+[node name="Jump" type="AudioStreamPlayer" parent="."]
+volume_db = -12.0
+
+[node name="Land" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_land")
+volume_db = -9.0
