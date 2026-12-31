@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b1xfbp0ofyt26"]
+
+[ext_resource type="PackedScene" uid="uid://crubdixq3np02" path="res://assets/20261231093746_974737fc.glb" id="1_p6g55"]
+
+[node name="First" type="Node3D" unique_id=1282135795]
+
+[node name="20261231093746_974737fc" parent="." unique_id=1823700122 instance=ExtResource("1_p6g55")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32221186, -0.08246708, -1.9549854)
