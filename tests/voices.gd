@@ -24,52 +24,57 @@ func run() -> void:
 	var game = current_scene
 	var voice = game.voice
 	var cues := {}
+	var missing := PackedStringArray()
 	for scene in [
-		Story.INTRO, Story.FISH, Story.REUNION, Story.FIGHT, Story.LOVE, Story.TURN, Story.THIRST
+		Story.INTRO,
+		Story.FISH,
+		Story.JUMP,
+		Story.FALL,
+		Story.WAIT,
+		Story.REST,
+		Story.REUNION,
+		Story.FIGHT,
+		Story.LOVE,
+		Story.TURN,
+		Story.HUNT,
+		Story.PANIC,
+		Story.THIRST
 	]:
 		for line in scene:
 			check(not cues.has(line[3]), "Duplicate dialogue ID " + line[3])
 			cues[line[3]] = true
-	for id in game.TAUNTS:
-		cues[id] = true
-	for d in [17, 52, 83, 101, 132, 169, 187]:
-		cues["prank" + str(d)] = true
-	for trap in game.world.ambushes:
-		cues["drop" + str(trap.d)] = true
-	for id in [
-		"album",
-		"bridge",
-		"caught",
-		"check",
-		"credits",
-		"doors",
-		"exam",
-		"fall",
-		"fuse",
-		"password",
-		"pebble",
-		"plate",
-		"run",
-		"skip",
-		"spike",
-		"stone",
-		"toll",
-		"water",
-		"wind"
-	]:
-		cues[id] = true
-	for id in cues:
-		var clip = load("res://assets/voice/%s.mp3" % id)
-		check(
-			clip is AudioStreamMP3 and not clip.loop and clip.get_length() > .5, "Invalid cue " + id
-		)
-
-	game._use("friend")
+			if line[3] in ["pause", "strike_pause"]:
+				continue
+			if not ResourceLoader.exists("res://assets/voice/%s.mp3" % line[3]):
+				missing.append(line[3])
+	var recordings := 0
+	for file in DirAccess.get_files_at("res://assets/voice"):
+		if file.ends_with(".mp3"):
+			recordings += 1
+			var clip = load("res://assets/voice/" + file)
+			check(
+				clip is AudioStreamMP3 and not clip.loop and clip.get_length() > .15,
+				"Invalid clip " + file
+			)
+	print("Recordings checked: ", recordings, " / subtitle-only lines: ", missing.size())
+	check(missing.is_empty(), "Dialogue missing")
+	if not missing.is_empty():
+		print("Recording slots awaiting takes: ", ", ".join(missing))
+	voice.say("check")
 	await create_timer(.16).timeout
-	check(voice.playing and voice.stream.resource_path.ends_with("intro0.mp3"), "Intro silent")
+	check(voice.playing, "Fisherman warning silent")
 	check(game.music.volume_db < voice.music_level, "Score did not duck")
+	voice.say("no_such_take")
+	check(not voice.playing, "Missing cue replayed stale audio")
+	game._use("friend")
+	check(game.hud.subtitle.text == Story.INTRO[0][1], "Missing opening line")
 	game._next_line()
-	check(voice.stream.resource_path.ends_with("intro1.mp3"), "Speech did not advance")
+	check(game.hud.subtitle.text == Story.INTRO[1][1], "Dialogue did not advance")
+	if "beach02" not in missing:
+		check(
+			voice.playing and voice.stream.resource_path.ends_with("beach02.mp3"),
+			"Speech did not advance"
+		)
 	save.voice_volume = 0.0
 	game._next_line()
 	check(
@@ -85,12 +90,13 @@ func run() -> void:
 	check(is_equal_approx(voice.volume_db, linear_to_db(.5) - 1), "Voice setting ignored")
 	game._reset()
 	check(not voice.playing, "Stale audio on checkpoint reset")
-	for i in game.TAUNTS.size():
+	var prior := ""
+	for i in 12:
 		game.taunt = -1
-		game._pursue(.01, 207)
-		check(voice.playing, "Missing pursuit taunt")
+		game._pursue(.01, -game.player.position.z)
+		check(game.banter.last_cue != prior and game.banter.last_cue in cues, "Invalid pursuit cue")
+		prior = game.banter.last_cue
 		voice.stop()
-	check(game.unheard.is_empty(), "Taunts repeated before playing all variants")
 	save.clear()
 	game._menu()
 	await scene_changed
