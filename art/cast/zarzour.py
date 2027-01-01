@@ -185,4 +185,10 @@ def model(mat, oval, tube, rig_body):
     ops.object.select_all(action='SELECT')
     ctx.view_layer.objects.active = body
     ops.object.transform_apply(location=True, rotation=True, scale=True)
-    return rig_body(body, .84, .131), .84
+    # Normalize the assembled figure about the soles, including accessories.
+    top = max(v.co.z for obj in ctx.selected_objects for v in obj.data.vertices)
+    factor = 1.8 / top
+    for obj in ctx.selected_objects:
+        obj.scale *= factor
+    ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return rig_body(body, .84 * factor, .131), .84 * factor
