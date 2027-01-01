@@ -98,6 +98,8 @@ func run() -> void:
 		prior = game.banter.last_cue
 		voice.stop()
 	save.clear()
+	game.music.stop()
+	await create_timer(.35).timeout
 	game._menu()
 	await scene_changed
 	await create_timer(.5).timeout
