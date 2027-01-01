@@ -1,15 +1,8 @@
 extends Node3D
 
 const Story := preload("res://scripts/story.gd")
-const OUT := [0, 15, 41, 51, 83, 103, 120, 132, 155, 169, 187, 202]
-const BACK := [207, 181, 156, 130, 103, 81, 51, 41, 15]
-const TAUNTS := {
-	"escape": "Where do you think you're going?!",
-	"behind": "Don't turn around. I'm right behind you.",
-	"remember": "Have you forgotten who I am?!",
-	"breath": "I can hear you breathing. Scared?",
-	"closer": "I'm getting closer... closer!",
-}
+const OUT := [0, 15, 41, 51, 83, 103, 120, 132, 155, 169, 189, 215, 233, 255, 282, 318, 325, 340]
+const BACK := [345, 318, 282, 255, 233, 215, 189, 181, 156, 130, 103, 81, 51, 41, 15]
 const TIDE := preload("res://assets/music/tide.mp3")
 const CHASE := preload("res://assets/music/chase.mp3")
 const HIT := preload("res://assets/kenney/enemy_attack.ogg")
@@ -34,7 +27,6 @@ var idle := 0.0
 var jitter := 0.0
 var enemy_d := 0.0
 var taunt := 0.0
-var unheard: Array = []
 var escape_delay := 0.0
 var visitor := 0.0
 var memory := 0
@@ -44,6 +36,12 @@ var animation := {}
 var falls := 0
 var glitch := 0.0
 var toll_prompt := false
+
+var locks = preload("res://scripts/locks.gd").new()
+var weights = preload("res://scripts/weights.gd").new()
+var director = preload("res://scripts/director.gd").new()
+var trials = preload("res://scripts/trials.gd").new()
+var banter = preload("res://scripts/dialogue.gd").new()
 
 
 func _ready() -> void:
@@ -56,6 +54,11 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var data := SaveState.read_save() if SaveState.resume else {}
 	SaveState.resume = false
+	if data and int(data.point) in [187, 202, 207]:
+		data.point += 138
+		data.flags.trial_echo = true
+		data.flags.trial_exit = true
+		data.flags.trial_mirror = true
 	if data and int(data.point) in (BACK if data.chase else OUT):
 		chasing = data.chase
 		checkpoint = int(data.point)
@@ -64,6 +67,12 @@ func _ready() -> void:
 		water = clampf(data.thirst, 1, 100)
 	else:
 		SaveState.clear()
+	add_child(trials)
+	add_child(director)
+	locks.setup(self)
+	weights.setup(self)
+	trials.setup(self)
+	director.setup(self)
 	_sync()
 	_reset()
 	_score()
@@ -136,9 +145,13 @@ func _sync() -> void:
 	world.hero.visible = not chasing
 	world.beast.visible = chasing
 	world.lover.visible = not chasing
+	trials.sync()
 
 
 func _reset() -> void:
+	weights.reset()
+	director.reset()
+	trials.reset()
 	voice.stop()
 	player.position = world.at(0, checkpoint, world.height(checkpoint) + .09)
 	player.velocity = Vector3.ZERO
@@ -163,7 +176,7 @@ func _reset() -> void:
 		enemy_d = checkpoint + 10.0
 		escape_delay = 2.0
 		taunt = 3.5
-		_animate(world.beast, "Walk")
+		_animate(world.beast, "Run")
 		_place_enemy()
 	elif "friend" in flags:
 		world.hero.position = player.position + Vector3(1.4, 0, 2)
@@ -193,9 +206,48 @@ func _fail(cue: String, message: String) -> void:
 		message = "7afozli9  /  Got you. This time, RUN."
 	voice.say(cue)
 	hud.notice(message + "   /   Retry " + str(falls), 2.9)
+	banter.fall(self)
+
+
+func _input(event: InputEvent) -> void:
+	if mode == "terminal" and event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			locks.close()
+		elif event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			locks.submit(locks.field.text)
+		elif event.keycode == KEY_BACKSPACE:
+			locks.field.delete_char_at_caret()
+		elif event.unicode >= 32 and event.unicode < 127:
+			locks.field.insert_text_at_caret(String.chr(event.unicode))
+		elif event.keycode == KEY_DELETE:
+			locks.field.clear()
+		else:
+			return
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if mode == "terminal":
+		return
+	if mode == "play":
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_N:
+				locks.open(true)
+				return
+			if event.keycode == KEY_G:
+				weights.rotate_lamp()
+				return
+			if event.keycode == KEY_F:
+				weights.toggle()
+				return
+		if (
+			weights.held
+			and event is InputEventMouseButton
+			and event.pressed
+			and event.button_index == MOUSE_BUTTON_LEFT
+		):
+			weights.release(true)
+			return
 	if event.is_action_pressed("pause"):
 		match mode:
 			"play":
@@ -227,11 +279,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_next_line()
 			"play":
 				if toll_prompt:
-					world.set_solid(world.toll, false)
-					toll_prompt = false
-					_remark("toll", "CORRECT! The password was E.", 2)
-					_sound(PICK)
-					escape_delay = .9
+					locks.open()
 				elif focus != "":
 					_use(focus)
 
@@ -303,18 +351,19 @@ func _ending(name_: String) -> void:
 			"كل واحد يديها فراسو"
 		)
 	else:
+		hud.achievement.anchor_top = .49
+		hud.achievement.add_theme_font_size_override("font_size", 22)
 		hud.overlay(
 			"GAME OVER   /   DEHYDRATION",
 			(
-				"You survived the monster, but not the Moroccan sun.\n\n"
-				+ name_
+				name_
 				+ (
 					"\n%d falls   /   %d photos   /   %d useless souvenirs"
 					% [falls, _count("photo"), _count("junk")]
 				)
 			),
 			"[E]  Main menu",
-			"تدخل فيما لا يعنيك"
+			Story.EPILOGUE + "\n★ " + Story.AWARD
 		)
 
 
@@ -336,14 +385,10 @@ func _next_line() -> void:
 		match scene:
 			"friend", "rod":
 				_grant(scene)
-				hud.notice(
-					(
-						"Quest unlocked  /  Bring 7afozli9 back to Zarzour."
-						if scene == "friend"
-						else "Jump just before each edge. Keep moving!"
-					),
-					4
-				)
+				if scene == "friend":
+					banter.quest(self)
+				else:
+					hud.notice("Jump just before each edge. Keep moving!", 4)
 			"reunion":
 				chasing = true
 				cinematic = false
@@ -359,8 +404,7 @@ func _next_line() -> void:
 				_ending("TRUE LOVE" if _count("photo") == 5 else "THE PROFESSIONAL MEDDLER")
 		return
 	var row: Array = lines.pop_front()
-	hud.show_line(row)
-	voice.say(row[3])
+	banter.present(self, row)
 	if cinematic:
 		_frame_reunion(row[3])
 	if row.size() == 4:
@@ -405,6 +449,13 @@ func _grant(id: String) -> void:
 
 
 func _use(id: String) -> void:
+	if id.begins_with("trial"):
+		trials.use(id)
+		return
+	if id.begins_with("glyph_") or id.begins_with("index_"):
+		_grant(id)
+		hud.notice(locks.entry(id) + "    /    [N] Field notes")
+		return
 	var item: Dictionary = world.targets[id]
 	match id:
 		"friend", "rod":
@@ -440,8 +491,15 @@ func _use(id: String) -> void:
 				return
 			_remark("fuse", "Rewired it! Try the OTHER door.", 4)
 		"password":
-			_remark("password", "See? It opens a completely different door.")
+			if _count("glyph_") < 6 or _count("index_") < 6:
+				hud.notice("Copy all twelve inscriptions first.   [N] Notes")
+			elif "fuse" in flags:
+				locks.open()
+			return
 		"plate":
+			if not weights.balanced():
+				hud.notice("Match both weights and align the shadows with the gold dots.")
+				return
 			_remark("plate", "I put the mountain on wheels.")
 		"quit":
 			_modal("leave")
@@ -513,23 +571,25 @@ func _aim() -> void:
 
 # Keep the couple on the same sides of the frame as the camera moves closer.
 func _frame_reunion(cue: String) -> void:
+	if cue.begins_with("betray") and cue != "betray01":
+		return
 	match cue:
-		"reunion1", "fight1", "love2":
-			player.position = world.at(.25, 213.65, 6.2)
+		"villa02", "villa04", "villa06", "villa08", "villa10", "fight_scene02", "fight_scene04", "fight_scene06", "fight_scene08", "fight_scene10", "love2", "betray01":
+			player.position = world.at(.25, 351.65, 6.2)
 			player.face(Vector3(.57, -.1, -1.35))
 			shot_fov = 44
-		"reunion2", "fight0", "love1":
-			player.position = world.at(.05, 213.0, 6.2)
+		"villa01", "villa03", "villa05", "villa07", "villa09", "fight_scene01", "fight_scene03", "fight_scene05", "fight_scene07", "fight_scene09", "love1":
+			player.position = world.at(.05, 351.0, 6.2)
 			player.face(Vector3(-.79, -.18, -2.0))
 			shot_fov = 45
-		"turn3":
-			player.position = world.at(-.4, 212.6, 6.2)
+		"pause":
+			player.position = world.at(-.4, 350.6, 6.2)
 			player.face(Vector3(-.6, .29, -2.4))
 			shot_fov = 46
-		"turn4", "turn5", "turn6", "turn7", "love3":
+		"turn5", "run", "love3":
 			return
 		_:
-			player.position = world.at(0, 211, 6.2)
+			player.position = world.at(0, 349, 6.2)
 			player.face(Vector3(0, -.13, -1))
 			shot_fov = 56
 	player.camera.fov = shot_fov
@@ -537,7 +597,7 @@ func _frame_reunion(cue: String) -> void:
 
 func _reunion() -> void:
 	cinematic = true
-	world.hero.position = world.at(-1, 215, 6.2)
+	world.hero.position = world.at(-1, 353, 6.2)
 	world.hero.rotation.y = .95
 	world.lover.rotation.y = -.51
 	_animate(world.hero, "Idle")
@@ -560,6 +620,8 @@ func _goal(d: float) -> String:
 		return "Meet the stranger by the boat"
 	if "rod" not in flags:
 		return "Talk to the fisherman at the arch"
+	if 185 <= d and d < 323:
+		return trials.goal(d)
 	if d < 39:
 		return "Jump across the broken pier"
 	if "stone" not in flags and d < 49:
@@ -567,9 +629,14 @@ func _goal(d: float) -> String:
 	if "fuse" not in flags:
 		return "Brass keys   %d / 3     Find the circuit by the password sign" % _count("key")
 	if "password" not in flags:
-		return "Look behind you. Open the other door."
+		return (
+			"Letters %d/6   Numbers %d/6   [N] Notes   Lock I behind you"
+			% [_count("glyph_"), _count("index_")]
+		)
 	if d < 99:
 		return "Cross the ravine     /     Bridge switches  %d / 4" % _count("switch")
+	if 118 <= d and d < 128 and "plate" not in flags:
+		return "F carry/drop    Click throw    G rotate nearest shadow to gold dots"
 	if "plate" not in flags:
 		return "Dodge the falling spikes. Find the gold plate."
 	if d < 154:
@@ -594,6 +661,9 @@ func _physics_process(delta: float) -> void:
 	if mode != "play":
 		return
 	var d: float = -player.position.z
+	banter.tick(self, delta, d)
+	if mode != "play":
+		return
 	if player.position.y < -1.12 or (d > 150 and player.position.y < 1.2):
 		_fail("fall", "7afozli9  /  Wa nta 7outa? Again!")
 		return
@@ -604,8 +674,10 @@ func _physics_process(delta: float) -> void:
 		"02   THE EMPTY MEDINA",
 		"03   ECHO CAVERNS",
 		"04   WIND PASS",
-		"05   ZARZOUR'S HOUSE"
-	][[49, 82, 130, 185].bsearch(d)]
+		"08   ZARZOUR'S HOUSE"
+	][[49, 82, 130, 323].bsearch(d)]
+	if 185 <= d and d < 323:
+		hud.area.text = trials.area(d)
 	hud.task.text = _goal(d)
 	for next in BACK if chasing else OUT:
 		if (
@@ -614,8 +686,11 @@ func _physics_process(delta: float) -> void:
 		):
 			if player.is_on_floor():
 				checkpoint = next
+				if chasing and 185 <= next and next <= 318:
+					escape_delay = 3.0
 				_save()
-	if _hazards(delta, d):
+	weights.tick(delta)
+	if trials.tick(delta, d) or _hazards(delta, d):
 		return
 	if chasing:
 		hud.hint.text = ""
@@ -624,8 +699,10 @@ func _physics_process(delta: float) -> void:
 		_aim()
 		_guide(delta, d)
 		_pranks(delta, d)
-		if d > 210 and "heart" in flags:
+		if d > 348 and "heart" in flags:
 			_reunion()
+	if mode == "play":
+		director.tick(delta, d)
 
 
 func _pranks(delta: float, d: float) -> void:
@@ -655,7 +732,7 @@ func _pranks(delta: float, d: float) -> void:
 					58: "Your shortcut has arrived.",
 					72: "Express delivery!",
 					92: "You'll need a running start.",
-					191: "A wedding gift. From me to me."
+					329: "A wedding gift. From me to me."
 				}
 				_remark("drop" + str(trap.d), delivery[trap.d], 2.4)
 		if trap.age < .55:
@@ -682,9 +759,9 @@ func _guide(delta: float, d: float) -> void:
 		[101, "Don't step on red. I mean, definitely step on red."],
 		[132, "The platforms were boring. I made them dance."],
 		[169, "Pick impossible. Trust me."],
-		[187, "I left the key under the mat. I also sold the mat."],
+		[325, "I left the key under the mat. I also sold the mat."],
 	]:
-		var tag := "prank" + str(event[0])
+		var tag := "prank187" if event[0] == 325 else "prank" + str(event[0])
 		if d >= event[0] and tag not in flags and not voice.playing:
 			flags[tag] = true
 			_remark(tag, event[1], 3.2)
@@ -709,7 +786,7 @@ func _guide(delta: float, d: float) -> void:
 	var look := Vector3(player.position.x, hero.position.y, player.position.z)
 	if hero.position.distance_to(look) > .1:
 		hero.look_at(look, Vector3.UP, true)
-	_animate(hero, "Walk" if walking else "Idle")
+	_animate(hero, director.gait(walking))
 
 
 func _hazards(delta: float, d: float) -> bool:
@@ -767,7 +844,7 @@ func _pursue(delta: float, d: float) -> void:
 		return
 	escape_delay -= delta
 	taunt -= delta
-	var rage := clampf(1 - d / 210, 0, 1)
+	var rage := clampf(1 - d / 348, 0, 1)
 	music.pitch_scale = .95 + rage * .24
 	if escape_delay < 0:
 		enemy_d -= delta * (4.15 + rage * 1.9)
@@ -777,12 +854,8 @@ func _pursue(delta: float, d: float) -> void:
 		hud.curtain.color = Color("a9204066")
 		_sound(HIT)
 	if taunt < 0 and not voice.playing:
-		if unheard.is_empty():
-			unheard = TAUNTS.keys()
-			unheard.shuffle()
-		var cue: String = unheard.pop_back()
-		_remark(cue, TAUNTS[cue], 2.8)
-		taunt = randf_range(4.0, 6.0)
+		banter.chase(self, d)
+		taunt = randf_range(6.0, 10.0)
 	_place_enemy()
 	for block in world.chase_blocks:
 		if block.visible and enemy_d <= -block.position.z + 1:
@@ -796,7 +869,7 @@ func _pursue(delta: float, d: float) -> void:
 func _lighting(delta: float) -> void:
 	var d: float = -player.position.z
 	var cave := smoothstep(79, 86, d) * (1.0 - smoothstep(124, 131, d))
-	var night := maxf(cave, smoothstep(131, 208, d) * .84)
+	var night := maxf(cave, smoothstep(131, 346, d) * .84)
 	var panic := 1.0 if chasing else 0.0
 	var fear := clampf((12.0 - enemy_d + d) / 12.0, 0, 1) * panic
 	var shade := maxf(night, panic * .85)

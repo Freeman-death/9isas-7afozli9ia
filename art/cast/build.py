@@ -284,13 +284,17 @@ def animate(rig, scale, character):
     scene = CTX.scene
     scene.render.fps = 24
     rig.animation_data_create()
-    for name in ['Walk', 'Sit', 'Idle']:
+    clips = {'Walk': 20, 'Idle': 72}
+    if character != 'fisher':
+        clips['Run'] = 13
+    if character == 'friend':
+        clips.update(Sit=24, Jump=12, Fall=14, Land=9)
+    for name, end in clips.items():
         if name == 'Sit' and character != 'friend':
             continue
         action = bpy.data.actions.new(name=name)
         action.use_fake_user = True
         rig.animation_data.action = action
-        end = {'Walk': 20, 'Idle': 72, 'Sit': 24}[name]
         for frame in range(end+1):
             phase = 2*pi*frame/end
             root = rig.pose.bones['Base']
@@ -298,12 +302,18 @@ def animate(rig, scale, character):
             root.location = (0, 0, 0)
             root.rotation_euler = (0, 0, 0)
             if name == 'Idle':
-                root.location.y = .006*scale*sin(phase)
+                root.location.y = .003*scale*sin(phase) if character != 'zarzour' else 0
                 root.rotation_euler.z = .014*sin(phase)
             elif name == 'Sit':
                 root.location.y = -.766*scale
                 root.rotation_euler.x = .11+.016*sin(phase)
+            elif name in ('Jump', 'Fall', 'Land'):
+                amount = sin(phase / 2) if name == 'Land' else 1
+                root.location.y = -.072*scale*amount if name == 'Land' else 0
+                root.rotation_euler.x = (.11 if name == 'Jump' else -.09)*amount
             else:
+                if name == 'Run':
+                    root.rotation_euler.x = .12
                 root.location.x = .029*scale*cos(phase)
                 root.location.y = -.076*scale*cos(phase)**2
                 root.rotation_euler.z = -.046*cos(phase)
@@ -311,10 +321,17 @@ def animate(rig, scale, character):
             root.keyframe_insert('rotation_euler', frame=frame)
             for side, s in [('L', 1), ('R', -1)]:
                 hip = knee = foot = 0
-                if name == 'Walk':
+                if name in ('Jump', 'Fall', 'Land'):
+                    bend = .43 * amount
+                    hip = -bend - (.31*s if name != 'Land' else 0)
+                    knee, foot = 2*bend, -bend
+                if name in ('Walk', 'Run'):
                     swing = max(0, -s*sin(phase))
                     hip = -.435*s*cos(phase)-.39*swing
                     knee = .81*swing
+                    if name == 'Run':
+                        hip -= .13*s*cos(phase)+.21*swing
+                        knee += .42*swing
                     foot = -hip-knee + .18*swing
                 if name == 'Sit':
                     hip, knee, foot = -1.975, .718, .25

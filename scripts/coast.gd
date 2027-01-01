@@ -47,17 +47,17 @@ func _ready() -> void:
 	_cliff()
 	_home()
 	hero = model("friend", at(-1.2, 5), 1, -1.12)
-	beast = model("monster", at(0, 215, 6.2))
+	beast = model("monster", at(0, 353, 6.2))
 	beast.visible = false
 	beast.add_child(aura)
 	aura.position.y = 1.85
 	aura.light_color = Color("ff2940")
 	aura.light_energy = 7
 	aura.omni_range = 8
-	lover = model("zarzour", at(1, 215, 6.2), 1, -0.8)
+	lover = model("zarzour", at(1, 353, 6.2), 1, -0.8)
 	target("friend", "Talk to 7afozli9", hero.position + Vector3.UP, null, 1.2)
 	_collectibles()
-	for d in [15, 41, 51, 83, 103, 120, 132, 155, 169, 187, 202]:
+	for d in [15, 41, 51, 83, 103, 120, 132, 155, 169, 189, 215, 233, 255, 282, 318, 325, 340]:
 		var banner := model("flag", at(-2.15, d, height(d)))
 		var wave := banner.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		if wave:
@@ -69,7 +69,7 @@ func _ready() -> void:
 	model("basket", at(3.5, 56, 1))
 	model("basket", at(-3.7, 64, 1))
 	_sabotage()
-	for d in [190, 172, 125, 93, 65, 12]:
+	for d in [328, 172, 125, 93, 65, 12]:
 		var h := height(d)
 		var block := box(at(0, d, h + .48), Vector3(5, .96, .6), TEAL, true)
 		letter("ROAD CLOSED", block.position + Vector3(0, 0, -.32), 0.006, PI, block)
@@ -79,7 +79,7 @@ func _ready() -> void:
 
 func _sabotage() -> void:
 	# He drops the crates after the player sees the empty road.
-	for d in [10, 58, 72, 92, 191]:
+	for d in [10, 58, 72, 92, 329]:
 		var h := height(d)
 		var pile := box(at(0, d, h + 7), Vector3(5, 1, 1), "", true)
 		for i in 5:
@@ -88,13 +88,13 @@ func _sabotage() -> void:
 		ambushes.append({"body": pile, "d": d, "floor": h + .5, "age": -1.0})
 		set_solid(pile, false)
 	# From the far side, the password door becomes a turnstile.
-	toll = box(at(0, 78, 1.7), Vector3(10, 3.4, .32), TEAL, true, true)
-	letter("PASSWORD?    [E]", at(0, 78.18, 1.66), .009, PI, toll)
+	toll = box(at(0, 78, 1.7), Vector3(22, 4.8, .32), TEAL, true, true)
+	letter("LOCK II    [E]", at(0, 78.18, 2.1), .009, PI, toll)
 	set_solid(toll, false)
 	exit_sign = signpost(at(0, 182, 6.2), "THE END\nTHANKS FOR PLAYING")
-	water_bait = model("bottle", at(0, 188, 6.65), 2)
-	target("water", "Drink water", at(0, 188, 7.05), water_bait, .68)
-	for d in [60, 88, 171, 196]:
+	water_bait = model("bottle", at(0, 326, 6.2), 2)
+	target("water", "Drink water", at(0, 326, 7.05), water_bait, .68)
+	for d in [60, 88, 171, 334]:
 		var side := 1 if d in [60, 171] else -1
 		var pos := at(side * 3.65, d, height(d))
 		signpost(
@@ -103,7 +103,7 @@ func _sabotage() -> void:
 				60: "HE ATE IT",
 				88: "ASK ABOUT\nTHE LAST SLICE",
 				171: "I LOCKED HIM\nOUT FOR A REASON",
-				196: "NO DIRTY\nDISHES"
+				334: "NO DIRTY\nDISHES"
 			}[d],
 			-side * .65
 		)
@@ -148,17 +148,17 @@ func _light() -> void:
 	sun.directional_shadow_max_distance = 65
 	var sea := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(360, 500)
+	plane.size = Vector2(360, 640)
 	plane.subdivide_width = 240
 	plane.subdivide_depth = 310
 	var water := ShaderMaterial.new()
 	water.shader = preload("res://scripts/sea.gdshader")
 	plane.material = water
 	sea.mesh = plane
-	sea.position = at(0, 106, -1.45)
+	sea.position = at(0, 173, -1.45)
 	add_child(sea)
 	for i in 46:
-		var p := at(rng.randf_range(28, 75) * (-1 if i % 2 else 1), rng.randf_range(-60, 250), -7)
+		var p := at(rng.randf_range(28, 75) * (-1 if i % 2 else 1), rng.randf_range(-60, 395), -7)
 		model("rock", p, Vector3(10, rng.randf_range(5, 16), 11), i)
 
 
@@ -317,14 +317,14 @@ func _village() -> void:
 				.12 * sin(i)
 			)
 	for i in 3:
-		var p := at([-4, 3.5, -3.8][i], [53, 61, 68][i], .9)
+		var p := at([-4, 3.5, -3.8][i], [53, 61, 68][i], 0.0)
 		target("key" + str(i), "Take brass key", p, model("key", p, 1.35), .9)
 	gate("password", 80, 21)
 	signpost(at(0, 77), "PASSWORD\nLOOK BEHIND YOU")
 	target("fuse", "Reconnect the circuit", at(0, 77, 1.4))
 	var door := box(at(2.6, 70, 1.5), Vector3(2.2, 3, .33), TEAL, true, true)
-	letter("OPEN ME", at(2.6, 70.18, 1.7), .007, PI)
-	target("password", "Open the other door", door.position, null, 1.8)
+	letter("LOCK I", at(2.6, 70.18, 2.1), .007, PI)
+	target("password", "Enter password", door.position, null, 1.8)
 	troll_box = box(at(0, 76, .5), Vector3(2, 1, 1), "", true)
 	for side in [-1, 1]:
 		model("crate", Vector3(side * .5, -.5, 0), 1, 0, troll_box)
@@ -415,43 +415,43 @@ func _cliff() -> void:
 
 
 func _home() -> void:
-	ground(185, 221, 18, CREAM, 6.2)
+	ground(323, 359, 18, CREAM, 6.2)
 	for side in [-1, 1]:
 		for i in 4:
-			model("palm", at(side * 7, 186 + i * 3, 6.2), .92, i)
+			model("palm", at(side * 7, 324 + i * 3, 6.2), .92, i)
 		for i in 4:
-			box(at(side * 3.45, 212 + i * 2, 8.7), Vector3(.15, 5, .28), WOOD)
-		model("palm", at(side * 2.45, 218, 6.2), .74)
-		box(at(side * 6, 210, 8.7), Vector3(5, 5, 20), TEAL, true)
-		box(at(side * 5.25, 199, 8.2), Vector3(7.5, 4, 3.9), "", true)
-		for d in [201, 205, 209, 214, 218]:
+			box(at(side * 3.45, 350 + i * 2, 8.7), Vector3(.15, 5, .28), WOOD)
+		model("palm", at(side * 2.45, 356, 6.2), .74)
+		box(at(side * 6, 348, 8.7), Vector3(5, 5, 20), TEAL, true)
+		box(at(side * 5.25, 337, 8.2), Vector3(7.5, 4, 3.9), "", true)
+		for d in [339, 343, 347, 352, 356]:
 			model("lantern", at(side * 3.29, d, 7.8))
 			box(at(side * 3.38, d, 8.42), Vector3(.32, .08, .08), WOOD)
-	model("villa", at(0, 199, 6.2))
-	box(at(0, 220, 8.7), Vector3(18, 5, 1), TEAL, true, true)
-	model("arch", at(0, 218.85, 6.2))
-	model("heart", at(0, 218.45, 8.2), 1.75)
+	model("villa", at(0, 337, 6.2))
+	box(at(0, 358, 8.7), Vector3(18, 5, 1), TEAL, true, true)
+	model("arch", at(0, 356.85, 6.2))
+	model("heart", at(0, 356.45, 8.2), 1.75)
 	for i in 9:
 		box(
-			at((i - 4) * .78, 218, 10.5 - 0.33 * cos(i * .78 - 3.12)),
+			at((i - 4) * .78, 356, 10.5 - 0.33 * cos(i * .78 - 3.12)),
 			Vector3(.48, .62, .045),
 			[TEAL, "ce5444", "efba43"][i % 3]
 		)
-	box(at(0, 210, 6.21), Vector3(3, .02, 19), "953d39", false, true)
-	gates["entrance"] = box(at(0, 199, 8), Vector3(3, 3.6, .4), TEAL, true, true)
-	var key_pos := at(5.5, 193, 7)
+	box(at(0, 348, 6.21), Vector3(3, .02, 19), "953d39", false, true)
+	gates["entrance"] = box(at(0, 337, 8), Vector3(3, 3.6, .4), TEAL, true, true)
+	var key_pos := at(5.5, 331, 7)
 	model("crate", key_pos - Vector3.UP * .8, .8)
 	target("entrance", "Take villa key", key_pos, model("key", key_pos), .84)
 	for i in 3:
-		var p := at(-3.35 if i != 1 else 3.35, 202 + i * 2, 7.65)
+		var p := at(-3.35 if i != 1 else 3.35, 340 + i * 2, 7.65)
 		var frame := portrait(p, i, PI / 2 if i != 1 else -PI / 2)
 		target(
 			"memory" + str(i), "Remember " + ["the kiss", "the vows", "the rings"][i], p, frame, .84
 		)
-	gate("heart", 209, 8, 6.2)
-	letter("VOWS > RINGS > KISS", at(0, 208.7, 8.7), .005, 0, gates.heart)
-	target("heart", "Mend the heart", at(0, 208.55, 7.6), model("heart", at(0, 208.5, 7.2)), .45)
-	model("pizza", at(0, 216, 6.25), 1.8)
+	gate("heart", 347, 8, 6.2)
+	letter("VOWS > RINGS > KISS", at(0, 346.7, 8.7), .005, 0, gates.heart)
+	target("heart", "Mend the heart", at(0, 346.55, 7.6), model("heart", at(0, 346.5, 7.2)), .45)
+	model("pizza", at(0, 354, 6.25), 1.8)
 
 
 func portrait(pos: Vector3, i: int, yaw := 0.0) -> Node3D:
@@ -468,7 +468,7 @@ func portrait(pos: Vector3, i: int, yaw := 0.0) -> Node3D:
 
 func _collectibles() -> void:
 	for i in 5:
-		var d: int = [2, 65, 88, 179, 196][i]
+		var d: int = [2, 65, 88, 179, 334][i]
 		var pos := at([-5.4, 4, -3, 6, -5][i], d, height(d) + 1.35)
 		target(
 			"photo" + str(i),
@@ -478,8 +478,8 @@ func _collectibles() -> void:
 			.86
 		)
 	for i in 15:
-		var d: int = [1, 9, 41, 52, 59, 67, 83, 90, 121, 132, 157, 170, 180, 188, 194][i]
-		var pos := at((-1 if i % 2 else 1) * 2.8, d, height(d) + .52)
+		var d: int = [1, 9, 41, 52, 59, 67, 83, 90, 121, 132, 157, 170, 180, 326, 332][i]
+		var pos := at((-1 if i % 2 else 1) * 2.8, d, height(d))
 		target(
 			"junk" + str(i),
 			"Collect souvenir",

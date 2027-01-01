@@ -1,0 +1,95 @@
+cue	speaker	Moroccan Darija	direction	status
+beach01	Player	سلام، واش كلشي بخير؟ مالك جالس بوحدك؟	Quietly curious, gradually hopeful	recorded
+beach02	7afozli9	آه، لاباس... غير خليوني مع راسي شوية.	Quietly curious, gradually hopeful	recorded
+beach03	Player	آه سمح ليا، غير شفتك جالس هنا وقلت يمكن واقع ليك شي مشكل.	Quietly curious, gradually hopeful	recorded
+beach04	7afozli9	لا، ماشي مشكل جديد... غير نفس التخربيق ديما.	Quietly curious, gradually hopeful	recorded
+beach05	Player	كيفاش يعني؟	Quietly curious, gradually hopeful	recorded
+beach06	7afozli9	شوف، كنت مزوج واحد المدة... وكان كلشي مزيان. حتى لواحد النهار تخربق كلشي وتفرقنا.	Quietly curious, gradually hopeful	recorded
+beach07	Player	آه، الله يسهل عليكم. وشحال هادي؟	Quietly curious, gradually hopeful	recorded
+beach08	7afozli9	سنين دابا... ولكن باقي كنخمم فيه.	Quietly curious, gradually hopeful	recorded
+beach09	Player	إيوا علاش ما تحاولش تهضر معاه؟	Quietly curious, gradually hopeful	recorded
+beach10	7afozli9	فين غادي نلقاه أصلاً؟ وزيد، ما عارفش واش باقي باغي يشوفني.	Quietly curious, gradually hopeful	recorded
+beach11	Player	شكون سميتو؟	Quietly curious, gradually hopeful	recorded
+beach12	7afozli9	Zarzour.	Quietly curious, gradually hopeful	recorded
+beach13	Player	Zarzour؟ وكتعرف فين ساكن؟	Quietly curious, gradually hopeful	recorded
+beach14	7afozli9	إيه، ولكن الطريق ليه ماشي ساهل.	Quietly curious, gradually hopeful	recorded
+beach15	Player	صافي، إلا بغيتي نمشيو عندو ونشوفو شنو يوقع.	Quietly curious, gradually hopeful	recorded
+beach16	7afozli9	واش نتا متأكد؟ ما بغيتش نصدعك معايا.	Quietly curious, gradually hopeful	recorded
+beach17	Player	آ صاحبي، راه غير نمشيو نهضرو معاه، ماشي غادي نحاربو معاه.	Quietly curious, gradually hopeful	recorded
+beach18	7afozli9	الله يجازيك بخير... يلا نمشيو.	Quietly curious, gradually hopeful	recorded
+leap01	7afozli9	آش هاد القفزة آ خويا؟ واش ضروري ندوزو من هنا؟	Breathless sarcasm	recorded
+leap02	Player	عندك شي طريق آخر؟	Breathless sarcasm	recorded
+leap03	7afozli9	إلا كان عندي كون ما بقيتش تابعك أصلاً.	Breathless sarcasm	recorded
+trip01	7afozli9	ههههه واش شفتي راسك؟	Mocking laughter, then panic	recorded
+trip02	Player	ضحك ضحك، نتا حتى نتا غادي تطيح.	Mocking laughter, then panic	recorded
+trip03	7afozli9	لا لا، أنا عندي تجربة فهادشي.	Mocking laughter, then panic	recorded
+trip04	7afozli9	واااااااااااا!	Mocking laughter, then panic	recorded
+wait01	7afozli9	آ خويا، باقي شحال؟	Impatient, then wistful	recorded
+wait02	Player	ما عارفش، كنحاول نلقى الحل.	Impatient, then wistful	recorded
+wait03	7afozli9	واخا، غير ما تطولش علينا، راه توحشتو.	Impatient, then wistful	recorded
+wait04	Player	واش هادي هي الهدرة اللي كتقولها ليا كل خمس دقايق؟	Impatient, then wistful	recorded
+wait05	7afozli9	حيت بصح توحشتو آ صاحبي.	Impatient, then wistful	recorded
+rest01	Player	باقي كتحبو لهاد الدرجة؟	Tender, hesitant with long pauses	recorded
+rest02	7afozli9	آه... ماشي ساهل تنسى شي واحد دوزتي معاه سنين من حياتك.	Tender, hesitant with long pauses	recorded
+rest03	Player	ولكن حتى إلا كنتي كتبغيه، ماشي ضروري ترجعو لبعضياتكم.	Tender, hesitant with long pauses	recorded
+rest04	7afozli9	عارف... غير بغيت نشوفو ونهضر معاه. حتى إلا ما بغاش يرجع، على الأقل نكون جربت.	Tender, hesitant with long pauses	recorded
+villa01	7afozli9	...Zarzour؟	Surprised and awkward	recorded
+villa02	Zarzour	7afozli9؟	Surprised and awkward	recorded
+villa03	7afozli9	سلام...	Surprised and awkward	recorded
+villa04	Zarzour	وعليكم السلام. شنو جابك لهنا؟	Surprised and awkward	recorded
+villa05	7afozli9	بغيت غير نشوفك ونهضر معاك شوية.	Surprised and awkward	recorded
+villa06	Zarzour	دابا؟ من بعد هاد السنين كاملين؟	Surprised and awkward	recorded
+villa07	7afozli9	عارف، وحقك تستغرب. ولكن... ما قدرتش نبقى ساكت أكثر من هكا.	Surprised and awkward	recorded
+villa08	Zarzour	وشنو بغيتي مني دابا؟	Surprised and awkward	recorded
+villa09	7afozli9	بغيت غير نعرف واش باقي كاين شي أمل بيناتنا.	Surprised and awkward	recorded
+villa10	Zarzour	واش نتا ناسي شنو وقع بيناتنا؟	Surprised and awkward	recorded
+fight_scene01	7afozli9	لا، ما نسيت والو.	Escalate into anger, then cold exhaustion	recorded
+fight_scene02	Zarzour	إيوا كيفاش جاي دابا بحال والو ما وقع؟	Escalate into anger, then cold exhaustion	recorded
+fight_scene03	7afozli9	ما قلتش بحال والو ما وقع! غير بغيت نعطي فرصة أخرى لداكشي اللي كان بيناتنا.	Escalate into anger, then cold exhaustion	recorded
+fight_scene04	Zarzour	فرصة أخرى؟ وداكشي اللي دوزت أنا بوحدي شكون غادي يعوضو ليا؟	Escalate into anger, then cold exhaustion	recorded
+fight_scene05	7afozli9	حتى أنا ما كانش ساهل عليا!	Escalate into anger, then cold exhaustion	recorded
+fight_scene06	Zarzour	آه، ديما نتا حتى نتا! عمرك ما كتسمع، غير نتا ونتا!	Escalate into anger, then cold exhaustion	recorded
+fight_scene07	7afozli9	صافي، باراكا! أنا جاي نهضر معاك ماشي باش نرجعو لنفس المشاكل.	Escalate into anger, then cold exhaustion	recorded
+fight_scene08	Zarzour	إيوا سير فحالك، ما عندي ما نهضر معاك فيه.	Escalate into anger, then cold exhaustion	recorded
+fight_scene09	7afozli9	يعني صافي؟ هادي هي؟	Escalate into anger, then cold exhaustion	recorded
+fight_scene10	Zarzour	إيه، صافي.	Escalate into anger, then cold exhaustion	recorded
+fight_scene11	Player	آ 7afozli9، صبر شوية، نقدروا نهضرو...	Escalate into anger, then cold exhaustion	recorded
+fight_scene12	7afozli9	سكت نتا.	Escalate into anger, then cold exhaustion	recorded
+fight_scene13	Player	آش؟	Escalate into anger, then cold exhaustion	recorded
+fight_scene14	7afozli9	قلت ليك سكت.	Escalate into anger, then cold exhaustion	recorded
+fight_scene15	Zarzour	آش واقع ليك؟ واش حمقتي؟	Escalate into anger, then cold exhaustion	recorded
+fight_scene16	7afozli9	سنين... سنين وأنا ساكت...	Escalate into anger, then cold exhaustion	recorded
+fight_scene17	7afozli9	وصافي... عييت.	Escalate into anger, then cold exhaustion	recorded
+fight_scene18	7afozli9	دابا غادي تعرف شكون ضيّعتي.	Escalate into anger, then cold exhaustion	recorded
+betray01	Zarzour	لا لا، آش هادشي؟ 7afozli9، هبط شوية!	Fearful player, threatening monster	recorded
+betray03	Player	آ خويا...؟	Fearful player, threatening monster	recorded
+betray04	7afozli9	نتا.	Fearful player, threatening monster	recorded
+betray05	Player	آش درت أنا دابا؟	Fearful player, threatening monster	recorded
+turn5	7afozli9	نتا اللي جبتني لهنا.	Fearful player, threatening monster	recorded
+betray07	Player	واش كتضحك عليا؟ نتا اللي قلتي ليا نجيبو!	Fearful player, threatening monster	recorded
+betray08	7afozli9	وكون ما جيتيش، ما كنتش غادي نشوف هادشي بعيني.	Fearful player, threatening monster	recorded
+betray09	Player	آ خويا، أنا غير بغيت نعاونك! شنو دخلني أنا؟	Fearful player, threatening monster	recorded
+betray10	7afozli9	دابا غادي نعاونك حتى نتا.	Fearful player, threatening monster	recorded
+betray11	Player	كيفاش يعني...؟	Fearful player, threatening monster	recorded
+betray12	Player	لا لا لا... آ صاحبي، نقدروا نتفاهمو!	Fearful player, threatening monster	recorded
+run	7afozli9	هَرْب.	Fearful player, threatening monster	recorded
+betray14	Player	شنو؟	Fearful player, threatening monster	recorded
+betray15	7afozli9	قلت ليك هرب.	Fearful player, threatening monster	recorded
+hunt_far	7afozli9	فين غادي آ صاحبي؟	Hunting, low threatening voice	recorded
+hunt_hide	7afozli9	عارفك هنا، خرج بلا تخربيق.	Hunting, low threatening voice	recorded
+hunt_fall	7afozli9	ههههه، واش هادي هي السرعة ديالك؟	Hunting, low threatening voice	recorded
+hunt_near	7afozli9	شد راسك!	Hunting, low threatening voice	recorded
+hunt_flag	7afozli9	باقي ما ساليناش!	Hunting, low threatening voice	recorded
+hunt_slow	7afozli9	آجي غير نهضرو شوية!	Hunting, low threatening voice	recorded
+hunt_exit	7afozli9	صبر صبر، فين غادي؟	Hunting, low threatening voice	recorded
+panic1	Player	آ ولد القحبة، خليني فحالي!	Increasingly breathless during pursuit	recorded
+panic2	Player	أنا شنو دخلني فهادشي أصلاً؟	Increasingly breathless during pursuit	recorded
+panic3	Player	كون خليتك فالبحر كون حسن ليا!	Increasingly breathless during pursuit	recorded
+panic4	Player	آش هاد النهار لكحل!	Increasingly breathless during pursuit	recorded
+panic5	Player	آ عباد الله، شي حد يعاوني!	Increasingly breathless during pursuit	recorded
+panic6	Player	ندمت، ندمت على نهار شفتك!	Increasingly breathless during pursuit	recorded
+sand01	Player	ها... ها... صافي... نجيت...	Barely audible and exhausted	recorded
+sand02	Player	آه... عييت... عطشان...	Barely audible and exhausted	recorded
+sand03	Player	غير شي قنينة ديال الما... عافاكم...	Barely audible and exhausted	recorded
+sand04	7afozli9	آه... حتى أنا عطشان...	Barely audible and exhausted	recorded
+sand05	Player	سير... تقود...	Barely audible and exhausted	recorded

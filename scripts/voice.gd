@@ -11,7 +11,10 @@ func say(cue: String) -> void:
 	stop()
 	if SaveState.voice_volume <= 0:
 		return
-	stream = load("res://assets/voice/%s.mp3" % cue)
+	var path := "res://assets/voice/%s.mp3" % cue
+	if not ResourceLoader.exists(path):
+		return
+	stream = load(path)
 	volume_db = linear_to_db(SaveState.voice_volume) - 1.0
 	play()
 

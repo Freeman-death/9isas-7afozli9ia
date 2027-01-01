@@ -38,6 +38,23 @@ func use(id: String) -> void:
 		game._next_line()
 
 
+func type_keys(keys: String) -> void:
+	for character in keys:
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.keycode = (
+			KEY_ENTER
+			if character == "\n"
+			else (
+				KEY_BACKSPACE
+				if character == "<"
+				else KEY_DELETE if character == "#" else character.to_upper().unicode_at(0)
+			)
+		)
+		key.unicode = character.unicode_at(0) if not character in "\n<#" else 0
+		root.push_input(key)
+
+
 func run() -> void:
 	save = root.get_node("SaveState")
 	save.save_path = "user://test-reunion.json"
@@ -54,6 +71,27 @@ func run() -> void:
 	check("fuse" not in game.flags, "Circuit needs three keys")
 	for id in ["key0", "key1", "key2", "fuse", "password"]:
 		use(id)
+	check(game.mode == "play", "Clue bypass")
+	for i in 6:
+		use("glyph_" + str(i))
+		use("index_" + str(i))
+	use("password")
+	check(
+		game.mode == "terminal" and game.world.gates.password.visible,
+		"Interaction bypassed password"
+	)
+	type_keys("bad\n")
+	check(
+		game.world.gates.password.visible and game.mode == "terminal", "Incorrect password accepted"
+	)
+	type_keys("xx#openn<me\n")
+	check(
+		game.mode == "play" and not game.world.gates.password.visible,
+		"Manual entry/edit failed: " + game.locks.field.text
+	)
+	if game.mode != "play":
+		quit(1)
+		return
 	game.checkpoint = 83
 	game._save()
 	await load_game(true)
@@ -63,6 +101,18 @@ func run() -> void:
 	check(game.world.gates.closed.visible, "Bridge prank failed")
 	await cross(83, 120, [90, 97.6, 105, 110, 115], false)
 	use("plate")
+	check("plate" not in game.flags, "Empty plates opened")
+	var boxes = game.weights.crates.keys()
+	for i in 4:
+		boxes[i].position = game.weights.scales[i / 2] + Vector3(.42 if i % 2 else -.42, .48, 0)
+		boxes[i].linear_velocity = Vector3.ZERO
+	check(not game.weights.balanced(), "Shutter bypass")
+	for side in [-1, 1]:
+		game.player.position = game.world.at(3 * side, 122)
+		for turn in 3:
+			game.weights.rotate_lamp()
+	use("plate")
+	check("plate" in game.flags, "Correct weights rejected")
 	use("quit")
 	check(game.mode == "leave", "Missing abandonment choice")
 	game._ending("THE THIRD WHEEL")
@@ -81,7 +131,7 @@ func run() -> void:
 	use("memory0")
 	check(game.memory == 0, "Wrong wedding order accepted")
 	use("memory1")
-	game.checkpoint = 202
+	game.checkpoint = 340
 	game._save()
 	await load_game(true)
 	check(game.memory == 1, "Album lost on reload")
@@ -98,12 +148,12 @@ func run() -> void:
 			game._next_line()
 		check(game.chasing and game.world.beast.visible, "No chase")
 		await load_game(true)
-		check(game.chasing and game.checkpoint == 207, "Chase checkpoint lost")
-		game.enemy_d = 207
-		game._pursue(.016, 207)
-		check(game.falls == 1 and game.enemy_d > 207, "No catch recovery")
+		check(game.chasing and game.checkpoint == 345, "Chase checkpoint lost")
+		game.enemy_d = 345
+		game._pursue(.016, 345)
+		check(game.falls == 1 and game.enemy_d > 345, "No catch recovery")
 		if ending == "THE PROFESSIONAL MEDDLER":
-			await cross(207, 181, [193], true)
+			await cross(345, 325, [331], true)
 			await cross(181, 156, [175, 167, 161], true)
 			await cross(156, 130, [154.4, 148.5, 142.5, 136.5], false)
 			await cross(130, 103, [128, 118.5, 113.5, 108.5], false)
@@ -128,7 +178,12 @@ func run() -> void:
 
 # Drive the actual CharacterBody and Jolt collision surfaces, one flag at a time.
 func cross(start: int, finish: int, jumps: Array, sprint: bool) -> void:
+	game.flags.rest_heard = true
+	game.flags.leap_heard = true
 	game.checkpoint = start
+	# Start the return crossing with the boulder moving away from the landing.
+	if start == 181:
+		game.time = 0.0
 	game._reset()
 	var direction := signi(finish - start)
 	var player = game.player
@@ -146,6 +201,10 @@ func cross(start: int, finish: int, jumps: Array, sprint: bool) -> void:
 			press.action = "interact"
 			press.pressed = true
 			game._unhandled_input(press)
+			type_keys("no\n")
+			check(game.world.toll.visible and game.mode == "terminal", "Toll bypass")
+			type_keys("openme\n")
+			check(not game.world.toll.visible, "Toll still closed")
 		if game.falls != original:
 			break
 		if (d - finish) * direction >= 0 or game.mode == "talk":
